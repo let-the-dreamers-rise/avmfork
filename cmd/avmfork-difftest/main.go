@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
@@ -41,6 +42,11 @@ func main() {
 	if err := os.MkdirAll(*out, 0o755); err != nil {
 		fatal(err)
 	}
+	// The comparison is only meaningful when both sides run the same
+	// go-algorand release; print the reference node's so that a red run
+	// after a network upgrade says so at the top.
+	upBuild := upstreamBuild(*upstream, *token)
+	fmt.Printf("upstream algod build: %s (avmfork links the go-algorand release pinned in the Makefile)\n", upBuild)
 	start := time.Now()
 	var cases []difftest.Case
 	counts := map[difftest.Outcome]int{}
@@ -98,13 +104,14 @@ func main() {
 		}
 	}
 	report := map[string]any{
-		"upstream":     *upstream,
-		"started":      start.UTC().Format(time.RFC3339),
-		"duration-sec": int(time.Since(start).Seconds()),
-		"blocks":       fmt.Sprintf("%d-%d", latest-basics.Round(*blocks)+1, latest),
-		"counts":       counts,
-		"tally":        tally,
-		"cases":        cases,
+		"upstream":       *upstream,
+		"upstream-build": upBuild,
+		"started":        start.UTC().Format(time.RFC3339),
+		"duration-sec":   int(time.Since(start).Seconds()),
+		"blocks":         fmt.Sprintf("%d-%d", latest-basics.Round(*blocks)+1, latest),
+		"counts":         counts,
+		"tally":          tally,
+		"cases":          cases,
 	}
 	b, _ := json.MarshalIndent(report, "", "  ")
 	if err := os.WriteFile(filepath.Join(*out, "report.json"), b, 0o644); err != nil {
@@ -121,6 +128,36 @@ func main() {
 	if counts[difftest.Mismatch] > 0 || counts[difftest.Errored] > 0 || tally["commit-mismatch"] > 0 || tally["commit-error"] > 0 {
 		os.Exit(1)
 	}
+}
+
+// upstreamBuild returns the reference node's algod version from GET
+// /versions, as "major.minor.patch channel", or a note saying why not.
+func upstreamBuild(url, token string) string {
+	req, err := http.NewRequest(http.MethodGet, strings.TrimRight(url, "/")+"/versions", nil)
+	if err != nil {
+		return "unknown: " + err.Error()
+	}
+	if token != "" {
+		req.Header.Set("X-Algo-API-Token", token)
+	}
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return "unknown: " + err.Error()
+	}
+	defer resp.Body.Close()
+	var v struct {
+		Build struct {
+			Major   int    `json:"major"`
+			Minor   int    `json:"minor"`
+			Build   int    `json:"build_number"`
+			Channel string `json:"channel"`
+			Commit  string `json:"commit_hash"`
+		} `json:"build"`
+	}
+	if resp.StatusCode != http.StatusOK || json.NewDecoder(resp.Body).Decode(&v) != nil {
+		return fmt.Sprintf("unknown (HTTP %d)", resp.StatusCode)
+	}
+	return fmt.Sprintf("%d.%d.%d-%s (commit %s)", v.Build.Major, v.Build.Minor, v.Build.Build, v.Build.Channel, v.Build.Commit)
 }
 
 func hasAppCall(g []transactions.SignedTxn) bool {

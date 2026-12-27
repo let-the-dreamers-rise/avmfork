@@ -2,7 +2,7 @@
 # of libsodium. `make deps` fetches go-algorand at the pinned release, builds
 # that library, and points a go.work file at the checkout.
 
-GO_ALGORAND_COMMIT := 31186e99a69e74483ad95e9ce872903b74758abf # v5.0.5-stable, what MainNet runs
+GO_ALGORAND_COMMIT := 395260b9073211c64c0d45d33f4dc9e0c92c2a27 # v5.1.2-stable, what MainNet runs
 GA := third_party/go-algorand
 UNAME_S := $(shell uname -s | tr A-Z a-z)
 UNAME_M := $(shell uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')
