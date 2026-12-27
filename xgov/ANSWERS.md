@@ -6,7 +6,7 @@ Prepared answers for the forum thread and the xGov form. Every claim points at s
 
 - It is built, public (AGPL-3.0, like go-algorand) and tested against MainNet in CI. xGov pays for work that exists and is useful; whether someone else could have built it is not the test.
 - The Foundation's own focus is TypeScript and Python tooling (it handed algokit-core to the community, forum t/15373). We found no plan for a MainNet-forking tool.
-- The hard part is being exactly right: fees, minimum balances, opcode costs and error messages must match a real node. avmfork doesn't reimplement them. It runs go-algorand v5.0.5's block evaluator and simulator as a library, the same release MainNet nodes run.
+- The hard part is being exactly right: fees, minimum balances, opcode costs and error messages must match a real node. avmfork doesn't reimplement them. It runs go-algorand v5.1.2's block evaluator and simulator as a library, the same release MainNet nodes run.
 - That is checked, not assumed. `avmfork-difftest` takes the transaction groups from recent MainNet blocks, simulates each on a MainNet node and on a fresh fork, and compares the full responses including opcode-level traces. Then it sends each group to the fork as real transactions and compares what was committed with the MainNet node's result. Anyone can rerun it (`make difftest`).
 - Getting this to zero differences found five bugs in avmfork; each fix names what the check showed (README, "Checking it against the real network").
 - AI helped write the code, and the commits say so. The claim that avmfork behaves like MainNet rests on the comparison, not on trusting the code.

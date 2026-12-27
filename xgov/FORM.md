@@ -23,7 +23,7 @@ avmfork is a local Algorand node that forks MainNet, TestNet or any network you 
 
 On top of that it has what EVM developers get from Anvil or Hardhat forks: send transactions from any address without its key, set balances, asset holdings, app state and boxes directly, move the clock, mine blocks, snapshot and revert the whole fork. `--fork none` gives an empty chain without Docker.
 
-It does not reimplement the AVM. It runs go-algorand v5.0.5's block evaluator and simulator as a library (the release MainNet runs) and algod's own REST handlers, so the unmodified Python and JavaScript SDKs work against it. Both are tested in CI.
+It does not reimplement the AVM. It runs go-algorand v5.1.2's block evaluator and simulator as a library (the release MainNet runs) and algod's own REST handlers, so the unmodified Python and JavaScript SDKs work against it. Both are tested in CI.
 
 How we know it behaves like MainNet: `avmfork-difftest` takes every transaction group from recent MainNet blocks, simulates each on a MainNet node and on a fresh fork, and compares the full responses, including opcode-level traces. It then sends each group to the fork as real transactions and compares what was committed with the MainNet node's result. Latest results: [N] groups compared by simulate, 0 differences ([S] succeeded, [A] with app calls, [F] failed on both sides); commit path [C] of [N] identical. It has run on a schedule since [date]: [K] runs, all green. Getting to zero differences found five bugs in avmfork, each listed in the README with its fix.
 

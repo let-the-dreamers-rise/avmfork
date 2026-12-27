@@ -50,9 +50,9 @@ algod's dev-mode endpoint `POST /v2/devmode/blocks/offset/{seconds}` also works,
 
 algod only serves its latest state and MainNet moves every ~2.8 seconds. The tester records every remote read and checks it against the node's state deltas. If the two responses differ and something avmfork read changed in between, the case is reported as `stale` and not counted.
 
-algod v5.0.x lists some arrays in a simulate response (`initial-states` and the state deltas) in Go map order, which is random, so those arrays are sorted on both sides before comparing.
+algod (v5.0.x and v5.1.x) lists some arrays in a simulate response (`initial-states` and the state deltas) in Go map order, which is random, so those arrays are sorted on both sides before comparing.
 
-avmfork is pinned to the go-algorand release MainNet runs (see `GO_ALGORAND_COMMIT` in the Makefile). `tools/sync-upstream.py` re-copies the simulator and the simulate encoder when the pin moves.
+avmfork is pinned to the go-algorand release MainNet runs (see `GO_ALGORAND_COMMIT` in the Makefile). `tools/sync-upstream.py` re-copies the simulator and the simulate encoder when the pin moves. When MainNet upgrades, the daily difftest goes red until the pin follows (the November 2026 move to v5.1 changed how simulate reports `app-budget-added` for inner groups); `avmfork-difftest` prints the reference node's build on its first line so that case is easy to spot.
 
 CI runs it on every push and once a day. Reports are uploaded as build artifacts.
 
@@ -65,7 +65,7 @@ Results of the run on 2026-11-01 (commit `f5a5c5a`, CI run 41289006381):
 
 "Commit path" means the group was also sent to the fork as real transactions (`-commit`), and each committed transaction's record matched the MainNet node's simulate result.
 
-Getting there found five bugs, each fixed with a commit that says what the check showed: avmfork was built on go-algorand's main branch, whose simulate reports opcode budget differently from the v5.0.5 release MainNet runs (`986759b`); accounts with no balance came back from algod with a reward base the ledger does not have (`25f126e`); the balance cheat then paid such accounts every reward since genesis (`2591e48`); leases held on MainNet from before the fork were unknown (`f434470`); and some MainNet state deltas could not be decoded, so forking at those rounds failed.
+Getting there found five bugs, each fixed with a commit that says what the check showed: avmfork was built on go-algorand's main branch, whose simulate reports opcode budget differently from the v5.0.5 release MainNet ran then (`986759b`); accounts with no balance came back from algod with a reward base the ledger does not have (`25f126e`); the balance cheat then paid such accounts every reward since genesis (`2591e48`); leases held on MainNet from before the fork were unknown (`f434470`); and some MainNet state deltas could not be decoded, so forking at those rounds failed.
 
 ## Building
 

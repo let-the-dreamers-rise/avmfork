@@ -20,7 +20,7 @@ Things LocalNet can't do:
 - move the clock forward, mine empty blocks
 - snapshot and revert the whole fork
 
-It doesn't reimplement the AVM. It runs go-algorand v5.0.5's block evaluator as a library (the release MainNet runs), and algod's own REST handlers. To check it, a test takes the transaction groups from recent MainNet blocks, simulates each one on a MainNet node and on a fresh fork, and compares the full responses including opcode-level traces; then it sends the same group to the fork as real transactions and compares what was committed. In the latest CI run: [151 of 151] groups identical both ways, plus [105 of 105] app-call groups ([refresh these from the newest CI run]). Getting to zero differences found five bugs in avmfork, listed in the README. py-algorand-sdk and algosdk (JS) run unchanged against a fork in CI.
+It doesn't reimplement the AVM. It runs go-algorand v5.1.2's block evaluator as a library (the release MainNet runs), and algod's own REST handlers. To check it, a test takes the transaction groups from recent MainNet blocks, simulates each one on a MainNet node and on a fresh fork, and compares the full responses including opcode-level traces; then it sends the same group to the fork as real transactions and compares what was committed. In the latest CI run: [151 of 151] groups identical both ways, plus [105 of 105] app-call groups ([refresh these from the newest CI run]). Getting to zero differences found five bugs in avmfork, listed in the README. py-algorand-sdk and algosdk (JS) run unchanged against a fork in CI.
 
 `avmfork --fork none` also gives you an empty chain without Docker.
 

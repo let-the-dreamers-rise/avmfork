@@ -180,8 +180,8 @@ func Prepare(group []transactions.SignedTxn, marker []byte) ([]transactions.Sign
 		c := s
 		c.Txn.Note = append(append([]byte{}, s.Txn.Note...), marker...)
 		c.Sig = crypto.Signature{}
-		c.Msig = crypto.MultisigSig{}
-		c.PQsig = transactions.PQSig{}
+		c.Msig = transactions.MultisigSig{}
+		c.SKsig = transactions.SaltedKeySig{}
 		c.Txn.Group = crypto.Digest{}
 		out[i] = c
 	}
@@ -456,7 +456,7 @@ func normalizePending(m map[string]any) {
 	}
 }
 
-// unorderedLists are the response arrays that algod (v5.0.x) fills by
+// unorderedLists are the response arrays that algod (v5.x) fills by
 // iterating Go maps, so their order differs from run to run.
 var unorderedLists = map[string]bool{
 	"app-initial-states": true,
